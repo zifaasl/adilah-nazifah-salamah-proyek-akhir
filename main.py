@@ -69,10 +69,12 @@ class DigitalTimeCapsuleApp(tk.Tk):
             json.dump(self.messages, file, indent=2, ensure_ascii=False)
 
     def add_message(self, penerima, tanggal, pesan):
+        created_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.messages.append({
             "penerima": penerima,
             "tanggal": tanggal,
-            "pesan": pesan
+            "pesan": pesan,
+            "created_at": created_at
         })
         self.save_messages()
 
@@ -122,7 +124,7 @@ class LoginFrame(tk.Frame):
 
     def cek_login(self):
         USER_VALID = "admin"
-        PASS_VALID = "kapsul123"
+        PASS_VALID = "kapsul2004"
 
         if self.ent_user.get() == USER_VALID and self.ent_pass.get() == PASS_VALID:
             self.controller.show_frame("DashboardFrame")
@@ -221,11 +223,22 @@ class DashboardFrame(tk.Frame):
 
         tk.Label(
             self,
-            text="Rekam hari ini, simpan untuk masa depan.",
+            text="Rekam hari ini, simpan untuk masa futur.",
             font=("Segoe UI", 11),
             bg="#edf4ff",
             fg="#64748b"
-        ).pack(pady=(0, 22))
+        ).pack(pady=(0, 8))
+
+        self.clock_label = tk.Label(
+            self,
+            text="",
+            font=("Segoe UI", 14, "bold"),
+            bg="#edf4ff",
+            fg="#1d4ed8"
+        )
+        self.clock_label.pack(pady=(0, 18))
+
+        self.update_clock()
 
         card = tk.Frame(
             self,
@@ -300,13 +313,15 @@ class DashboardFrame(tk.Frame):
         )
         list_frame.pack(fill="both", expand=True, padx=50, pady=(20, 30))
 
-        self.tree = ttk.Treeview(list_frame, columns=("penerima", "tanggal", "pesan"), show="headings", height=6)
+        self.tree = ttk.Treeview(list_frame, columns=("penerima", "tanggal", "created_at", "pesan"), show="headings", height=6)
         self.tree.heading("penerima", text="Kepada")
         self.tree.heading("tanggal", text="Tanggal Buka")
+        self.tree.heading("created_at", text="Waktu Dibuat")
         self.tree.heading("pesan", text="Pesan")
-        self.tree.column("penerima", width=120, anchor="center")
-        self.tree.column("tanggal", width=120, anchor="center")
-        self.tree.column("pesan", width=340)
+        self.tree.column("penerima", width=110, anchor="center")
+        self.tree.column("tanggal", width=110, anchor="center")
+        self.tree.column("created_at", width=150, anchor="center")
+        self.tree.column("pesan", width=280)
         self.tree.pack(fill="both", expand=True)
 
         scrollbar = ttk.Scrollbar(list_frame, orient="vertical", command=self.tree.yview)
@@ -314,6 +329,13 @@ class DashboardFrame(tk.Frame):
         self.tree.configure(yscrollcommand=scrollbar.set)
 
         self.refresh_message_list()
+
+    def update_clock(self):
+        now = datetime.now()
+        time_text = now.strftime("%H:%M:%S")
+        date_text = now.strftime("%A, %d %B %Y")
+        self.clock_label.config(text=f"{date_text}\n{time_text}")
+        self.after(1000, self.update_clock)
 
     def open_date_picker(self):
         picker = DatePickerDialog(self)
@@ -327,14 +349,19 @@ class DashboardFrame(tk.Frame):
             self.tree.delete(item)
 
         if not self.controller.messages:
-            self.tree.insert("", "end", values=("", "", "Belum ada pesan yang tersimpan."))
+            self.tree.insert("", "end", values=("", "", "", "Belum ada pesan yang tersimpan."))
             return
 
         for message in reversed(self.controller.messages):
             self.tree.insert(
                 "",
                 "end",
-                values=(message.get("penerima", ""), message.get("tanggal", ""), message.get("pesan", ""))
+                values=(
+                    message.get("penerima", ""),
+                    message.get("tanggal", ""),
+                    message.get("created_at", ""),
+                    message.get("pesan", "")
+                )
             )
 
     def tanam_kapsul(self):
