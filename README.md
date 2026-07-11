@@ -19,15 +19,13 @@ Metode 1: Menggunakan Executable (.exe)
 
 Metode 2: Menggunakan Source Code
 Pastikan Python sudah terinstal di komputer Anda.
-
-Clone repository ini dan masuk ke folder proyek.
-
-Jalankan perintah berikut di terminal:
+1. Clone repository ini dan masuk ke folder proyek.
+2. Jalankan perintah berikut di terminal:
 
 ```bash
 python main.py
 ```
-5. Setelah aplikasi terbuka, login dengan username dan password berikut:
+3. Setelah aplikasi terbuka, login dengan username dan password berikut:
 
 - Username: `admin`
 - Password: `kapsul2004`
